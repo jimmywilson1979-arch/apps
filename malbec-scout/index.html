@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Malbec Scout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --malbec: #58001a;
+            --malbec-deep: #3a0011;
+            --gold: #c5a059;
+            --gold-soft: #9d7f43;
+            --bg: #0e0d0c;
+            --card: #1a1816;
+            --card-hi: #221f1c;
+            --border: #2a2724;
+            --text: #e8e2d6;
+            --muted: #8a8378;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: radial-gradient(ellipse at top, rgba(88, 0, 26, 0.22) 0%, transparent 55%);
+            color: var(--text);
+            margin: 0;
+            padding: 24px 18px 60px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        @media (min-width: 600px) {
+            body { max-width: 560px; margin: 0 auto; }
+        }
+        .header { text-align: center; margin-bottom: 28px; }
+        .header .icon { color: var(--gold); margin-bottom: 8px; }
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            font-size: 2.4rem;
+            letter-spacing: 0.04em;
+            margin: 0 0 4px 0;
+            color: var(--text);
+        }
+        .tagline { color: var(--muted); font-size: 0.85rem; margin: 0; letter-spacing: 0.06em; text-transform: uppercase; }
+        .section-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold-soft);
+            margin: 22px 0 10px 0;
+            font-weight: 600;
+        }
+        .search-box {
+            width: 100%;
+            padding: 16px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .search-box:focus { border-color: var(--gold-soft); }
+        .search-box::placeholder { color: var(--muted); }
+        .suggestion-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chip:active { transform: scale(0.96); }
+        .chip:hover { background: var(--card-hi); border-color: var(--gold-soft); }
+        .chip.active { background: var(--malbec); border-color: var(--gold); color: var(--gold); }
+        .did-you-mean {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--card);
+            border: 1px solid var(--gold-soft);
+            border-radius: 10px;
+            font-size: 0.88rem;
+            color: var(--text);
+            display: none;
+        }
+        .did-you-mean.show { display: block; }
+        .did-you-mean a { color: var(--gold); cursor: pointer; font-weight: 500; text-decoration: underline; }
+        .wine-display {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin: 18px 0 14px 0;
+            color: var(--gold);
+            text-align: center;
+            min-height: 1.6em;
+            letter-spacing: 0.02em;
+        }
+        .wine-display .band {
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: block;
+            margin-top: 4px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+        }
+        .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .store-group {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold-soft);
+            grid-column: span 2;
+            margin: 10px 0 0 4px;
+            opacity: 0.8;
+            font-weight: 600;
+        }
+        .store-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 16px 10px;
+            border-radius: 12px;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .store-btn.ready { pointer-events: auto; opacity: 1; }
+        .store-btn:active { transform: scale(0.96); background: var(--malbec); border-color: var(--gold); }
+        .store-btn b { color: var(--gold); font-size: 0.9rem; letter-spacing: 0.04em; font-weight: 600; }
+        .store-btn .sub { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; }
+        .store-btn.featured {
+            grid-column: span 2;
+            border-color: var(--gold-soft);
+            background: linear-gradient(135deg, var(--card) 0%, var(--card-hi) 100%);
+        }
+        .open-all-btn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            background: var(--malbec);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .open-all-btn:active:not(:disabled) { transform: scale(0.98); background: var(--malbec-deep); }
+        .open-all-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .price-btn {
+            width: 100%; margin: 4px 0 14px; padding: 14px; border-radius: 12px; cursor: pointer;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-soft) 100%); color: #1a1208; border: 0;
+            font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.95rem; letter-spacing: 0.04em;
+        }
+        .price-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .price-panel { display: none; background: var(--card); border: 1px solid var(--gold-soft); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+        .price-panel.show { display: block; }
+        .price-panel h3 { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-soft); margin: 0 0 10px; font-weight: 600; }
+        .offer { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 11px 12px; border-radius: 10px; text-decoration: none; color: var(--text); border: 1px solid var(--border); margin-bottom: 7px; background: var(--card-hi); }
+        .offer:active { transform: scale(0.98); }
+        .offer .st { font-weight: 600; letter-spacing: 0.04em; font-size: 0.9rem; color: var(--gold); }
+        .offer .pr { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--text); grid-row: span 2; }
+        .offer .ti { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .offer .cc { grid-column: 1 / -1; font-size: 0.72rem; color: var(--gold); }
+        .offer .live { font-size: 0.58rem; letter-spacing: 0.12em; color: #7cc59a; border: 1px solid #7cc59a; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+        .offer.best { border-color: var(--gold); background: linear-gradient(135deg, rgba(88,0,26,0.55) 0%, var(--card-hi) 100%); }
+        .offer.best .st::after { content: '  CHEAPEST'; font-size: 0.62rem; letter-spacing: 0.14em; color: #1a1208; background: var(--gold); padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+        .price-meta { font-size: 0.72rem; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+        .price-empty { font-size: 0.88rem; color: var(--text); line-height: 1.5; }
+        .sim summary { cursor: pointer; font-size: 0.8rem; color: var(--gold-soft); margin-top: 8px; }
+        .sim .offer { opacity: 0.8; }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--gold-soft); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .store-btn.has-price .sub { color: var(--text); font-weight: 600; font-size: 0.85rem; }
+        .store-btn.cheapest { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+        .watch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.85rem; }
+        .watch input { width: 84px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 600 0.95rem 'Inter', sans-serif; }
+        .watch button, .wl-row button { background: var(--malbec); border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; padding: 9px 14px; font: 600 0.85rem 'Inter', sans-serif; cursor: pointer; }
+        .watch .msg { width: 100%; font-size: 0.75rem; color: var(--muted); }
+        #watchSection { display: none; margin-bottom: 18px; }
+        .wl-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; }
+        .wl-row .nm { font-size: 0.9rem; cursor: pointer; }
+        .wl-row .nm small { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+        .wl-row .tg { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.15rem; color: var(--gold); }
+        .wl-row button { padding: 6px 10px; background: transparent; border-color: var(--border); color: var(--muted); }
+        .footer-note { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 18px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--gold); margin-bottom: 8px;"><path d="M22 5V2l-5.89 5.89"/><circle cx="16.6" cy="15.89" r="3"/><circle cx="8.11" cy="7.4" r="3"/><circle cx="12.35" cy="11.65" r="3"/><circle cx="13.91" cy="5.85" r="3"/><circle cx="18.15" cy="10.09" r="3"/><circle cx="6.56" cy="13.2" r="3"/><circle cx="10.8" cy="17.44" r="3"/><circle cx="5" cy="19" r="3"/></svg>
+        <h1>Malbec Scout</h1>
+        <p class="tagline">Live Price Check · UK Stores</p>
+    </div>
+
+    <input type="text" id="wineInput" class="search-box" placeholder="e.g. Trivento Malbec, Pinot Noir, Rioja..." autocomplete="off" />
+    <div id="didYouMean" class="did-you-mean"></div>
+
+    <div class="section-label">Quick Browse</div>
+    <div class="suggestion-row" id="varietalChips"></div>
+
+    <div class="section-label">Price Band</div>
+    <div class="suggestion-row" id="priceBandChips"></div>
+
+    <div id="recentSection" style="display:none;">
+        <div class="section-label">Recent</div>
+        <div class="suggestion-row" id="recentChips"></div>
+    </div>
+
+    <div class="wine-display" id="wineDisplay">Type a wine or pick a varietal...</div>
+
+    <button class="price-btn" id="priceBtn" disabled>Get live prices</button>
+    <div class="price-panel" id="pricePanel"></div>
+
+    <div id="watchSection">
+        <div class="section-label">Your Watchlist · Telegram Alerts</div>
+        <div id="watchList"></div>
+    </div>
+
+    <div class="store-grid" id="storeGrid"></div>
+
+    <button class="open-all-btn" id="openAllBtn" disabled>Open All in Tabs</button>
+
+    <p class="footer-note">Tesco, Sainsbury's, Morrisons and Waitrose prices are read live from their sites; other stores come via Google Shopping. Each wine is re-checked once a day. Loyalty-card prices (Clubcard, Nectar, More Card) are used when the store shows them.</p>
+
+<script>
+// ============ VOCAB FOR FUZZY MATCH ============
+const VARIETALS = ['Malbec','Cabernet Sauvignon','Merlot','Pinot Noir','Shiraz','Syrah','Chardonnay','Sauvignon Blanc','Riesling','Pinot Grigio','Tempranillo','Grenache','Zinfandel','Sangiovese','Nebbiolo','Chenin Blanc','Viognier','Garnacha','Albarino','Verdejo','Prosecco','Champagne','Cava','Chianti','Beaujolais','Gewurztraminer','Vermentino','Carmenere'];
+const REGIONS = ['Argentina','Mendoza','Bordeaux','Burgundy','Champagne','Rioja','Tuscany','Napa','Marlborough','Barossa','Stellenbosch','Loire','Alsace','Douro','Mosel','Chianti','Provence','Languedoc','Piedmont','Sicily'];
+const BRANDS = ['Trivento','Yellow Tail','Hardys',"Jacob's Creek","Lindeman's",'Wolf Blass','Concha y Toro','Casillero del Diablo','Campo Viejo','Faustino','Catena','Norton','Santa Rita','Cono Sur','Penfolds','McGuigan','Echo Falls','Blossom Hill','Barefoot','Gallo','Mateus','Mouton Cadet','Marques de Caceres','Ramon Bilbao','Oyster Bay','Brancott Estate','Cloudy Bay','Villa Maria','Kim Crawford','Tignanello','Sassicaia','19 Crimes','Apothic','Black Tower','Hardys','Kumala','Banrock Station','Isla Negra'];
+
+// Direct fixes for very common misspellings (faster than levenshtein)
+const COMMON_FIXES = {
+    'malbeck':'malbec','malbeq':'malbec','malbeck':'malbec',
+    'cab sav':'cabernet sauvignon','cab sauv':'cabernet sauvignon','cab':'cabernet',
+    'sav blanc':'sauvignon blanc','sauv blanc':'sauvignon blanc',
+    'pino':'pinot','pinto noir':'pinot noir','pinot noire':'pinot noir',
+    'chardonay':'chardonnay','chardonney':'chardonnay','chardoney':'chardonnay',
+    'reisling':'riesling','rieseling':'riesling',
+    'champange':'champagne','champaigne':'champagne','champaign':'champagne',
+    'sirah':'syrah','shirraz':'shiraz',
+    'merlo':'merlot','marlot':'merlot',
+    'sangiovesi':'sangiovese','sangiovese':'sangiovese',
+    'rio ja':'rioja','rioxa':'rioja',
+    'bordo':'bordeaux','bordeux':'bordeaux',
+    'chiantti':'chianti','kianti':'chianti',
+    'prosseco':'prosecco','prosecho':'prosecco'
+};
+
+const QUICK_VARIETALS = ['Malbec','Cabernet Sauvignon','Pinot Noir','Sauvignon Blanc','Chardonnay','Rioja','Prosecco','Rose'];
+
+const PRICE_BANDS = [
+    { label: 'Under £5', min: 0, max: 5 },
+    { label: '£5 - £8', min: 5, max: 8 },
+    { label: '£8 - £12', min: 8, max: 12 },
+    { label: '£12 - £20', min: 12, max: 20 },
+    { label: '£20 - £35', min: 20, max: 35 },
+    { label: '£35+', min: 35, max: 9999 }
+];
+
+const STORES = [
+    { group: 'Supermarkets' },
+    { id: 'tesco', name: 'TESCO', sub: 'Check Price', build: (q, b) => {
+        let u = `https://www.tesco.com/groceries/en-GB/search?query=${encodeURIComponent(q)}`;
+        if (b) u += `&minPrice=${b.min}&maxPrice=${b.max}`;
+        return u;
+    }},
+    { id: 'sainsburys', name: "SAINSBURY'S", sub: 'Check Price', build: (q) => `https://www.sainsburys.co.uk/gol-ui/SearchResults/${encodeURIComponent(q)}` },
+    { id: 'asda', name: 'ASDA', sub: 'Check Price', build: (q) => `https://groceries.asda.com/search/${encodeURIComponent(q)}` },
+    { id: 'waitrose', name: 'WAITROSE', sub: 'Check Price', build: (q) => `https://www.waitrose.com/ecom/shop/search?searchTerm=${encodeURIComponent(q)}` },
+    { id: 'morrisons', name: 'MORRISONS', sub: 'Check Price', build: (q) => `https://groceries.morrisons.com/search?q=${encodeURIComponent(q)}` },
+    { id: 'ocado', name: 'OCADO', sub: 'Check Price', build: (q) => `https://www.ocado.com/search?entry=${encodeURIComponent(q)}` },
+
+    { group: 'Wine Specialists' },
+    { id: 'majestic', name: 'MAJESTIC', sub: 'Check Price', build: (q) => `https://www.majestic.co.uk/search?query=${encodeURIComponent(q)}` },
+    { id: 'winesoc', name: 'WINE SOCIETY', sub: 'Check Price', build: (q) => `https://www.thewinesociety.com/search-results/?q=${encodeURIComponent(q)}` },
+    { id: 'laithwaites', name: 'LAITHWAITES', sub: 'Check Price', build: (q) => `https://www.laithwaites.co.uk/search?text=${encodeURIComponent(q)}` },
+    { id: 'virginwines', name: 'VIRGIN WINES', sub: 'Check Price', build: (q) => `https://www.virginwines.co.uk/search?searchTerm=${encodeURIComponent(q)}` },
+
+    { group: 'Compare All' },
+    { id: 'trolley', name: 'TROLLEY.CO.UK', sub: 'Aggregator', featured: true, build: (q) => `https://www.trolley.co.uk/search/?from=search&q=${encodeURIComponent(q)}` }
+];
+
+// ============ STATE ============
+let selectedBand = null;
+let recent = [];
+try { recent = JSON.parse(localStorage.getItem('malbec_scout_recent') || '[]'); } catch(e) { recent = []; }
+
+// ============ FUZZY MATCHING ============
+function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({length: m+1}, () => Array(n+1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            const cost = a[i-1] === b[j-1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+        }
+    }
+    return dp[m][n];
+}
+
+function suggestCorrection(input) {
+    const lower = input.trim().toLowerCase();
+    if (lower.length < 3) return null;
+
+    // Whole-string common fix?
+    if (COMMON_FIXES[lower]) return capitalize(COMMON_FIXES[lower]);
+
+    const vocab = [...VARIETALS, ...REGIONS, ...BRANDS].map(v => v.toLowerCase());
+    const words = lower.split(/\s+/);
+    let suggested = [];
+    let changed = false;
+
+    for (const word of words) {
+        if (word.length < 4) { suggested.push(word); continue; }
+        // Already a known word?
+        if (vocab.some(v => v === word || v.split(' ').includes(word))) {
+            suggested.push(word);
+            continue;
+        }
+        // Word-level common fix
+        if (COMMON_FIXES[word]) {
+            suggested.push(COMMON_FIXES[word]);
+            changed = true;
+            continue;
+        }
+        // Find closest match in vocab (single-word entries only)
+        let best = null, bestDist = 99;
+        for (const v of vocab) {
+            if (v.includes(' ')) continue;
+            if (Math.abs(v.length - word.length) > 2) continue;
+            const d = levenshtein(word, v);
+            const maxD = word.length <= 5 ? 1 : 2;
+            if (d > 0 && d <= maxD && d < bestDist) {
+                best = v;
+                bestDist = d;
+            }
+        }
+        if (best) {
+            suggested.push(best);
+            changed = true;
+        } else {
+            suggested.push(word);
+        }
+    }
+    return changed ? capitalize(suggested.join(' ')) : null;
+}
+
+function capitalize(s) {
+    return s.split(' ').map(w => w.length > 2 ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+
+// ============ QUERY NORMALIZATION ============
+function normalizeQuery(q) {
+    let n = q.replace(/\b(19[89]\d|20\d{2})\b/g, '');     // strip vintage years
+    n = n.replace(/\b\d+\s?(cl|ml|l)\b/gi, '');            // strip bottle sizes
+    n = n.replace(/\bwine\b/gi, '');                       // strip "wine"
+    n = n.replace(/\s+/g, ' ').trim();
+    return n || q;
+}
+
+// ============ RENDERING ============
+function escapeAttr(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function renderVarietalChips() {
+    const c = document.getElementById('varietalChips');
+    c.innerHTML = QUICK_VARIETALS.map(v =>
+        `<button class="chip" data-varietal="${escapeAttr(v)}">${v}</button>`
+    ).join('');
+    c.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => setQuery(b.dataset.varietal));
+    });
+}
+
+function renderPriceBandChips() {
+    const c = document.getElementById('priceBandChips');
+    let html = `<button class="chip active" data-band="-1">Any</button>`;
+    html += PRICE_BANDS.map((b, i) =>
+        `<button class="chip" data-band="${i}">${b.label}</button>`
+    ).join('');
+    c.innerHTML = html;
+    c.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => selectBand(parseInt(b.dataset.band, 10)));
+    });
+}
+
+function renderRecent() {
+    if (recent.length === 0) {
+        document.getElementById('recentSection').style.display = 'none';
+        return;
+    }
+    document.getElementById('recentSection').style.display = 'block';
+    const c = document.getElementById('recentChips');
+    c.innerHTML = recent.slice(0, 5).map(r =>
+        `<button class="chip" data-recent="${escapeAttr(r)}">${r}</button>`
+    ).join('');
+    c.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => setQuery(b.dataset.recent));
+    });
+}
+
+function renderStores() {
+    const grid = document.getElementById('storeGrid');
+    let html = '';
+    for (const s of STORES) {
+        if (s.group) {
+            html += `<div class="store-group">${s.group}</div>`;
+        } else {
+            const featured = s.featured ? 'featured' : '';
+            html += `<a id="store-${s.id}" href="#" target="_blank" rel="noopener" class="store-btn ${featured}"><b>${s.name}</b><span class="sub">${s.sub}</span></a>`;
+        }
+    }
+    grid.innerHTML = html;
+}
+
+// ============ ACTIONS ============
+function setQuery(q) {
+    document.getElementById('wineInput').value = q;
+    updateAll();
+    getPrices();
+}
+
+function selectBand(idx) {
+    document.querySelectorAll('[data-band]').forEach(el => el.classList.remove('active'));
+    const target = document.querySelector(`[data-band="${idx}"]`);
+    if (target) target.classList.add('active');
+    selectedBand = idx === -1 ? null : PRICE_BANDS[idx];
+    updateAll();
+    // re-filter the live prices already on screen (no new lookup needed)
+    const raw = document.getElementById('wineInput').value.trim();
+    if (lastPrices && raw && normalizeQuery(raw) === lastPrices.q) renderPrices(lastPrices.q, lastPrices.d);
+}
+
+function saveRecent(q) {
+    if (!q) return;
+    recent = [q, ...recent.filter(r => r.toLowerCase() !== q.toLowerCase())].slice(0, 5);
+    try { localStorage.setItem('malbec_scout_recent', JSON.stringify(recent)); } catch(e) {}
+    renderRecent();
+}
+
+function updateAll() {
+    const raw = document.getElementById('wineInput').value.trim();
+    const display = document.getElementById('wineDisplay');
+    const btn = document.getElementById('openAllBtn');
+    const dym = document.getElementById('didYouMean');
+
+    if (raw.length === 0) {
+        display.innerText = "Type a wine or pick a varietal...";
+        dym.classList.remove('show');
+        document.querySelectorAll('.store-btn').forEach(b => b.classList.remove('ready'));
+        btn.disabled = true;
+        document.getElementById('priceBtn').disabled = true;
+        document.getElementById('pricePanel').classList.remove('show');
+        resetStorePrices();
+        return;
+    }
+
+    const normalized = normalizeQuery(raw);
+    const correction = suggestCorrection(normalized);
+
+    if (correction && correction.toLowerCase() !== normalized.toLowerCase()) {
+        dym.innerHTML = `Did you mean <a id="dymLink">${correction}</a>?`;
+        dym.classList.add('show');
+        document.getElementById('dymLink').addEventListener('click', () => setQuery(correction));
+    } else {
+        dym.classList.remove('show');
+    }
+
+    const bandTxt = selectedBand ? `<span class="band">in ${selectedBand.label}</span>` : '';
+    display.innerHTML = `Searching: ${normalized}${bandTxt}`;
+
+    for (const s of STORES) {
+        if (s.group) continue;
+        const el = document.getElementById('store-' + s.id);
+        if (el) {
+            el.href = s.build(normalized, selectedBand);
+            el.classList.add('ready');
+        }
+    }
+    btn.disabled = false;
+    document.getElementById('priceBtn').disabled = false;
+}
+
+function openAll() {
+    const raw = document.getElementById('wineInput').value.trim();
+    if (!raw) return;
+    const normalized = normalizeQuery(raw);
+    saveRecent(normalized);
+    for (const s of STORES) {
+        if (s.group) continue;
+        window.open(s.build(normalized, selectedBand), '_blank');
+    }
+}
+
+// ============ LIVE PRICES ============
+const PRICE_API = 'https://uqwlmegbelyqtbegxqlz.supabase.co/functions/v1/wine-prices';
+const STORE_NAMES = { tesco:'Tesco', sainsburys:"Sainsbury's", asda:'Asda', morrisons:'Morrisons', waitrose:'Waitrose', ocado:'Ocado',
+    aldi:'Aldi', lidl:'Lidl', coop:'Co-op', ms:'M&S', iceland:'Iceland', majestic:'Majestic', laithwaites:'Laithwaites', virginwines:'Virgin Wines', winesoc:'Wine Society' };
+let priceReq = 0;
+
+function escHtml(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function storeLink(o, q) {
+    if (o.direct && o.link) return o.link;               // live listing: straight to the product
+    const s = STORES.find(x => x.id === o.store);
+    return s ? s.build(q, null) : (o.link || '#');
+}
+const effPrice = o => (o.clubcard ?? o.price);
+function resetStorePrices() {
+    for (const s of STORES) {
+        if (s.group) continue;
+        const el = document.getElementById('store-' + s.id);
+        if (!el) continue;
+        el.classList.remove('has-price', 'cheapest');
+        el.querySelector('.sub').textContent = s.sub;
+    }
+}
+function offerRow(o, q, best) {
+    const main = o.clubcard ? o.clubcard : o.price;
+    const extra = o.clubcard ? `<span class="cc">${escHtml(o.card || 'Clubcard')} price · £${Number(o.price).toFixed(2)} without</span>` : '';
+    return `<a class="offer ${best ? 'best' : ''}" href="${escHtml(storeLink(o, q))}" target="_blank" rel="noopener">
+        <span class="st">${escHtml(STORE_NAMES[o.store] || o.source)}${o.direct ? '<span class="live">LIVE</span>' : ''}</span><span class="pr">£${Number(main).toFixed(2)}</span>
+        <span class="ti">${escHtml(o.title)}</span>${extra}</a>`;
+}
+const cmpOffer = (a, b) => effPrice(a) - effPrice(b) || (a.clubcard ? 1 : 0) - (b.clubcard ? 1 : 0);   // on a tie, no-card price first
+let lastPrices = null;   // { q, d } from the last check, so changing the price band re-filters without another lookup
+
+// Best bottle per store; with a price band, the best bottle INSIDE the band (from every exact match, not just the cheapest)
+function bandOffers(d) {
+    const offers = (d.offers || []).filter(o => STORE_NAMES[o.store]);
+    if (!selectedBand) return { offers: offers.sort(cmpOffer), hidden: 0 };
+    const pool = (d.matches && d.matches.length ? d.matches : offers).filter(o => STORE_NAMES[o.store]);
+    const best = {};
+    for (const o of pool) {
+        const p = effPrice(o);
+        if (p < selectedBand.min || p > selectedBand.max) continue;
+        if (!best[o.store] || cmpOffer(o, best[o.store]) < 0) best[o.store] = o;
+    }
+    const inBand = Object.values(best).sort(cmpOffer);
+    return { offers: inBand, hidden: offers.filter(o => !best[o.store]).length };
+}
+
+async function getPrices() {
+    const raw = document.getElementById('wineInput').value.trim();
+    if (!raw) return;
+    const q = normalizeQuery(raw);
+    saveRecent(q);
+    const panel = document.getElementById('pricePanel'), btn = document.getElementById('priceBtn');
+    const my = ++priceReq;
+    panel.classList.add('show');
+    panel.innerHTML = `<h3>Live prices</h3><div class="price-empty"><span class="spinner"></span>Checking the stores for ${escHtml(q)}…</div>`;
+    btn.disabled = true; resetStorePrices(); lastPrices = null;
+    try {
+        const r = await fetch(PRICE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
+        const d = await r.json();
+        if (my !== priceReq) return;
+        if (!r.ok || d.error) throw new Error(d.error || r.status);
+        lastPrices = { q, d };
+        renderPrices(q, d);
+    } catch (e) {
+        if (my !== priceReq) return;
+        panel.innerHTML = `<h3>Live prices</h3><div class="price-empty">Couldn't reach the price checker just now. Try again in a minute, or use the store buttons below.</div>`;
+    }
+    btn.disabled = false;
+}
+
+function renderPrices(q, d) {
+    const panel = document.getElementById('pricePanel');
+    resetStorePrices();
+    const { offers, hidden } = bandOffers(d);
+    const similar = (d.similar || []).filter(o => STORE_NAMES[o.store]);
+    const when = d.fetched_at ? new Date(d.fetched_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    let html = `<h3>Live prices · ${escHtml(q)}${selectedBand ? ' · ' + escHtml(selectedBand.label) : ''}</h3>`;
+    if (d.cap_reached) {
+        html += `<div class="price-empty">Today's price checks are used up (they reset at midnight). Use the store buttons below for now.</div>`;
+    } else if (!(d.offers || []).length && similar.length) {
+        // vague search (e.g. just a producer): let them pick the exact bottle
+        const qw = q.toLowerCase().split(' ').filter(w => w.length > 2);
+        const names = [...new Set(similar.map(o => o.title.replace(/\s*\b\d+(\.\d+)?\s?(cl|ml|l)\b/ig, '').replace(/\s+(red\s+)?wine$/i, '').trim()))]
+            .filter(n => qw.every(w => n.toLowerCase().includes(w))).slice(0, 6);
+        html += names.length
+            ? `<div class="price-empty">“${escHtml(q)}” matches several bottles. Which one?</div><div class="suggestion-row" style="margin-top:10px">${names.map(n => `<button class="chip pick" data-pick="${escHtml(n)}">${escHtml(n)}</button>`).join('')}</div>`
+            : `<div class="price-empty">No exact match for “${escHtml(q)}”. Try the full name, e.g. “Trivento Reserve Malbec”, or use the store buttons below.</div>`;
+    } else if (!offers.length && selectedBand) {
+        html += `<div class="price-empty">Nothing in ${escHtml(selectedBand.label)} for this search. <a href="#" id="bandAny">Show all prices</a></div>`;
+    } else if (!offers.length) {
+        html += `<div class="price-empty">No exact match for this wine. Try the full name, e.g. “Trivento Reserve Malbec”, or use the store buttons below.</div>`;
+    } else {
+        html += offers.map((o, i) => offerRow(o, q, i === 0)).join('');
+        if (hidden) html += `<div class="price-meta">${hidden} store${hidden > 1 ? 's' : ''} only ${hidden > 1 ? 'have' : 'has'} it outside ${escHtml(selectedBand.label)}.</div>`;
+    }
+    if (similar.length) html += `<details class="sim"><summary>Similar bottles (${similar.length})</summary>${similar.map(o => offerRow(o, q, false)).join('')}</details>`;
+    if (offers.length || !similar.length) html += watchForm(q, offers.length ? effPrice(offers[0]) - 0.5 : null);
+    const down = d.sources ? Object.entries(d.sources).filter(([, ok]) => !ok).map(([k]) => ({google:'Google Shopping', tesco:'Tesco', waitrose:'Waitrose', sainsburys:"Sainsbury's", morrisons:'Morrisons'})[k]) : [];
+    html += `<div class="price-meta"><b>LIVE</b> = read straight from the store just now. Others via Google Shopping and can lag a day.${when ? ' Checked ' + when + '.' : ''}${d.stale ? ' (older result)' : ''}${down.length ? ' Couldn’t reach: ' + down.join(', ') + '.' : ''}</div>`;
+    panel.innerHTML = html;
+    panel.querySelectorAll('[data-pick]').forEach(el => el.addEventListener('click', () => setQuery(el.dataset.pick)));
+    const anyLink = document.getElementById('bandAny');
+    if (anyLink) anyLink.addEventListener('click', e => { e.preventDefault(); selectBand(-1); });
+    bindWatchForm();
+    // put prices on the store tiles too
+    offers.forEach((o, i) => {
+        const el = document.getElementById('store-' + o.store);
+        if (!el) return;
+        el.classList.add('has-price'); if (i === 0) el.classList.add('cheapest');
+        el.querySelector('.sub').textContent = '£' + Number(effPrice(o)).toFixed(2) + (o.clubcard ? ' ' + ({ Clubcard: 'CC', Nectar: 'Nectar', 'More Card': 'More' }[o.card] || 'CC') : '');
+    });
+}
+
+// ============ WATCHLIST / TELEGRAM ALERTS ============
+const WATCH_API = 'https://uqwlmegbelyqtbegxqlz.supabase.co/functions/v1/wine-watch';
+async function watchCall(body) {
+    const r = await fetch(WATCH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+}
+async function renderWatchlist() {
+    try {
+        const { watches } = await watchCall({ action: 'list' });
+        const sec = document.getElementById('watchSection'), box = document.getElementById('watchList');
+        if (!watches.length) { sec.style.display = 'none'; return; }
+        sec.style.display = 'block';
+        box.innerHTML = watches.map(w => {
+            const last = w.last_price != null ? `Last best £${Number(w.last_price).toFixed(2)}${w.last_store ? ' at ' + escHtml(STORE_NAMES[w.last_store] || w.last_store) : ''}` : 'Checked every morning';
+            return `<div class="wl-row"><span class="nm" data-q="${escHtml(w.label)}">${escHtml(w.label)}<small>${last}</small></span><span class="tg">≤ £${Number(w.target).toFixed(2)}</span><button data-id="${w.id}" aria-label="Stop watching">✕</button></div>`;
+        }).join('');
+        box.querySelectorAll('.nm').forEach(el => el.addEventListener('click', () => { setQuery(el.dataset.q); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+        box.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => { b.disabled = true; try { await watchCall({ action: 'remove', id: b.dataset.id }); } catch (e) {} renderWatchlist(); }));
+    } catch (e) { /* watchlist is optional */ }
+}
+function watchForm(q, suggested) {
+    const val = suggested ? Math.max(1, suggested).toFixed(2) : '';
+    return `<div class="watch"><span>🔔 Telegram me when it’s £</span><input id="watchTarget" type="number" inputmode="decimal" step="0.25" min="1" value="${val}"><span>or less</span><button id="watchBtn" data-q="${escHtml(q)}">Watch</button><span class="msg" id="watchMsg">Checked every morning; you’ll only hear when it hits your price.</span></div>`;
+}
+function bindWatchForm() {
+    const btn = document.getElementById('watchBtn'); if (!btn) return;
+    btn.addEventListener('click', async () => {
+        const target = Number(document.getElementById('watchTarget').value);
+        const msg = document.getElementById('watchMsg');
+        if (!(target > 0)) { msg.textContent = 'Enter the price you’d be happy to pay.'; return; }
+        btn.disabled = true;
+        try { await watchCall({ action: 'add', q: btn.dataset.q, target }); msg.textContent = `Watching. You’ll get a Telegram when it’s £${target.toFixed(2)} or less.`; btn.textContent = 'Watching ✓'; renderWatchlist(); }
+        catch (e) { msg.textContent = 'Couldn’t save that: ' + e.message; btn.disabled = false; }
+    });
+}
+
+// ============ INIT ============
+document.getElementById('wineInput').addEventListener('input', updateAll);
+document.getElementById('openAllBtn').addEventListener('click', openAll);
+document.getElementById('priceBtn').addEventListener('click', getPrices);
+document.getElementById('wineInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); getPrices(); } });
+document.getElementById('wineInput').addEventListener('input', () => { priceReq++; document.getElementById('pricePanel').classList.remove('show'); resetStorePrices(); });
+
+// Save recent when a single store link is opened
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('.store-btn.ready');
+    if (link) {
+        const raw = document.getElementById('wineInput').value.trim();
+        if (raw) saveRecent(normalizeQuery(raw));
+    }
+});
+
+try {
+    renderVarietalChips();
+    renderPriceBandChips();
+    renderStores();
+    renderRecent();
+    renderWatchlist();
+} catch(e) {
+    console.error('Init error:', e);
+    document.getElementById('wineDisplay').innerText = 'Init error: ' + e.message;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Split The Bill">
+<meta name="theme-color" content="#1a1612">
+<title>Split The Bill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#1a1612;--surface:#241f1a;--surface2:#2e2820;--border:#3d3428;
+    --gold:#c9a84c;--gold-light:#e8c97a;--cream:#f0e6d3;--muted:#8a7d6b;
+    --u1:#e8734a;--u1d:#2e1a12;--u2:#4a9eda;--u2d:#0f2133;
+    --u3:#6abf69;--u3d:#122612;--u4:#c06ad4;--u4d:#22103a;
+    --u5:#e8c84a;--u5d:#2e2610;--u6:#4adabe;--u6d:#0f2a25;
+    --u7:#da6a8e;--u7d:#2e0f1c;--u8:#8e94da;--u8d:#141528;
+  }
+  body{background:var(--bg);color:var(--cream);font-family:'Lato',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;padding:22px 24px 16px;text-align:center;border-bottom:1px solid var(--border);background:var(--surface)}
+  header h1{font-family:'Playfair Display',serif;font-size:1.85rem;color:var(--gold-light)}
+  header p{color:var(--muted);font-size:0.8rem;margin-top:3px;font-family:'DM Mono',monospace;letter-spacing:.05em}
+  .container{width:100%;max-width:680px;padding:22px 18px 80px}
+  .step{display:none}.step.active{display:block}
+  .step-lbl{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-bottom:7px}
+  .step-ttl{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--cream);margin-bottom:18px}
+
+  /* API KEY SCREEN */
+  .key-screen{display:flex;flex-direction:column;align-items:center;padding:40px 0 20px}
+  .key-icon{font-size:3.5rem;margin-bottom:20px}
+  .key-screen h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-light);margin-bottom:8px;text-align:center}
+  .key-screen p{color:var(--muted);font-size:.85rem;text-align:center;line-height:1.6;margin-bottom:24px;max-width:320px}
+  .key-field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px 15px;color:var(--cream);font-family:'DM Mono',monospace;font-size:.82rem;outline:none;margin-bottom:10px;letter-spacing:.02em}
+  .key-field:focus{border-color:var(--gold)}
+  .key-field::placeholder{color:var(--muted)}
+  .key-row{display:flex;gap:8px;width:100%;margin-bottom:16px}
+  .key-row .key-field{margin-bottom:0}
+  .key-eye{background:transparent;border:1px solid var(--border);border-radius:9px;padding:13px 16px;color:var(--muted);cursor:pointer;font-size:.9rem;flex-shrink:0}
+  .key-saved-badge{background:#1a2e1a;border:1px solid #3a5a3a;border-radius:6px;padding:6px 12px;font-size:.72rem;color:#6abf69;font-family:'DM Mono',monospace;display:inline-flex;align-items:center;gap:5px;margin-bottom:14px}
+  .key-note{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.6}
+  .key-note a{color:var(--gold)}
+  .key-divider{width:100%;height:1px;background:var(--border);margin:20px 0;position:relative}
+  .key-divider span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);padding:0 10px;font-size:.7rem;color:var(--muted);font-family:'DM Mono',monospace}
+
+  /* GROUPS */
+  .groups-sub{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.13em;color:var(--gold);text-transform:uppercase;margin-bottom:11px}
+  .groups-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:22px}
+  .group-btn{background:var(--surface);border:2px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:1.35rem;padding:15px 0;border-radius:10px;cursor:pointer;transition:all .15s;text-align:center}
+  .group-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .group-btn.sel{border-color:var(--gold);background:#2e2510;color:var(--gold-light)}
+  .names-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}
+  .name-field{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 13px;border-left:4px solid var(--border)}
+  .ndot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .name-inp{background:transparent;border:none;outline:none;color:var(--cream);font-family:'Lato',sans-serif;font-size:.88rem;width:100%}
+  .name-inp::placeholder{color:var(--muted)}
+
+  /* UPLOAD */
+  .upload-zone{border:2px dashed var(--border);border-radius:13px;padding:40px 22px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface);margin-bottom:16px}
+  .upload-zone:hover,.upload-zone.drag-over{border-color:var(--gold);background:#2e2510}
+  .uico{font-size:2.6rem;margin-bottom:11px;display:block}
+  .upload-zone h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--cream);margin-bottom:5px}
+  .upload-zone p{color:var(--muted);font-size:.82rem}
+  #fileInput{display:none}
+  .prev-wrap{position:relative;margin-bottom:16px;border-radius:11px;overflow:hidden;border:1px solid var(--border)}
+  #prevImg{width:100%;display:block;max-height:310px;object-fit:cover}
+  .prev-ov{position:absolute;top:9px;right:9px;background:rgba(0,0,0,.72);border-radius:7px;padding:5px 11px;font-size:.78rem;color:var(--gold);cursor:pointer;border:1px solid var(--gold)}
+  .scanning{text-align:center;padding:34px 0}
+  .spinner{width:50px;height:50px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 16px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scan-txt{font-family:'DM Mono',monospace;color:var(--gold);font-size:.8rem;letter-spacing:.1em}
+
+  /* BILL */
+  .bill-wrap{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:13px}
+  .bill-hdr{padding:11px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+  .bill-hdr span{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  .bill-items{list-style:none}
+  .bill-item{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid var(--border);transition:background .15s}
+  .bill-item:last-child{border-bottom:none}
+  .iname{flex:1;font-size:.87rem;color:var(--cream);line-height:1.3;cursor:pointer}
+  .iprice{font-family:'DM Mono',monospace;font-size:.9rem;color:var(--gold-light);white-space:nowrap;min-width:50px;text-align:right}
+  .iassign{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:var(--surface2);color:var(--muted);font-family:'DM Mono',monospace;font-size:.66rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+  .chip.on{border-color:transparent;color:#fff;font-weight:700}
+  .svc-row{display:flex;align-items:center;gap:9px;padding:12px 15px;background:#241e14;border-top:1px solid var(--gold)}
+  .svc-lbl{flex:1;font-size:.83rem;color:var(--gold);font-style:italic}
+  .svc-val{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);text-align:right}
+
+  /* TOTALS */
+  .totals-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tot-card{flex:1;min-width:85px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 12px;border-top:3px solid var(--border)}
+  .tot-name{font-size:.73rem;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tot-amt{font-family:'DM Mono',monospace;font-size:1rem;color:var(--cream);font-weight:500}
+  .warn{background:#2a1a10;border:1px solid #8a4020;border-radius:8px;padding:9px 13px;font-size:.8rem;color:#e89060;margin-bottom:13px;display:none}
+  .warn.show{display:block}
+
+  /* SETTLE */
+  .settle-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:16px}
+  .settle-hdr{padding:15px 19px;background:var(--surface2);border-bottom:1px solid var(--border);text-align:center;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold-light)}
+  .settle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 19px;border-bottom:1px solid var(--border)}
+  .settle-row:last-child{border-bottom:none}
+  .s-user{display:flex;align-items:center;gap:9px}
+  .sdot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+  .sname{font-size:.9rem;color:var(--cream)}
+  .samt{font-family:'DM Mono',monospace;font-size:1.2rem;color:var(--gold-light);font-weight:500}
+  .sbreak{font-size:.71rem;color:var(--muted);margin-top:2px;text-align:right}
+  .grand{background:#2e2510;border:1px solid var(--gold);border-radius:9px;padding:14px 19px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .grand-lbl{font-family:'Playfair Display',serif;font-size:.97rem;color:var(--gold)}
+  .grand-amt{font-family:'DM Mono',monospace;font-size:1.3rem;color:var(--gold-light);font-weight:500}
+
+  /* BUTTONS */
+  .btn{display:block;width:100%;padding:13px;border-radius:9px;border:none;cursor:pointer;font-family:'Lato',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.03em;transition:all .2s;margin-bottom:9px}
+  .btn-p{background:var(--gold);color:#1a1612}.btn-p:hover{background:var(--gold-light)}
+  .btn-g{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-g:hover{border-color:var(--muted);color:var(--cream)}
+
+  /* MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100;align-items:center;justify-content:center;padding:18px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:20px;width:100%;max-width:370px}
+  .modal h3{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--cream);margin-bottom:13px}
+  .modal input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--cream);font-family:'DM Mono',monospace;font-size:.9rem;outline:none;margin-bottom:10px}
+  .modal input:focus{border-color:var(--gold)}
+  .modal-del{color:#c06060;background:transparent;border:1px solid #5a2020;border-radius:7px;padding:8px 13px;font-size:.8rem;cursor:pointer;margin-top:4px;width:100%}
+  .modal-del:hover{border-color:#c06060}
+  .modal-btns{display:flex;gap:9px}
+  .modal-btns button{flex:1}
+  .add-row{display:flex;gap:7px;margin-top:9px}
+  .add-row button{padding:9px 13px;border-radius:7px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:.8rem;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+  .add-row button:hover{border-color:var(--gold);color:var(--gold)}
+
+  .uc1{color:var(--u1);background-color:var(--u1d)}.uc2{color:var(--u2);background-color:var(--u2d)}
+  .uc3{color:var(--u3);background-color:var(--u3d)}.uc4{color:var(--u4);background-color:var(--u4d)}
+  .uc5{color:var(--u5);background-color:var(--u5d)}.uc6{color:var(--u6);background-color:var(--u6d)}
+  .uc7{color:var(--u7);background-color:var(--u7d)}.uc8{color:var(--u8);background-color:var(--u8d)}
+  .dc1{background:var(--u1)}.dc2{background:var(--u2)}.dc3{background:var(--u3)}.dc4{background:var(--u4)}
+  .dc5{background:var(--u5)}.dc6{background:var(--u6)}.dc7{background:var(--u7)}.dc8{background:var(--u8)}
+  .tc1{border-top-color:var(--u1)!important}.tc2{border-top-color:var(--u2)!important}
+  .tc3{border-top-color:var(--u3)!important}.tc4{border-top-color:var(--u4)!important}
+  .tc5{border-top-color:var(--u5)!important}.tc6{border-top-color:var(--u6)!important}
+  .tc7{border-top-color:var(--u7)!important}.tc8{border-top-color:var(--u8)!important}
+  .ac1{color:var(--u1)!important}.ac2{color:var(--u2)!important}.ac3{color:var(--u3)!important}.ac4{color:var(--u4)!important}
+  .ac5{color:var(--u5)!important}.ac6{color:var(--u6)!important}.ac7{color:var(--u7)!important}.ac8{color:var(--u8)!important}
+  .bill-item.a1{background:rgba(232,115,74,.07)}.bill-item.a2{background:rgba(74,158,218,.07)}
+  .bill-item.a3{background:rgba(106,191,105,.07)}.bill-item.a4{background:rgba(192,106,212,.07)}
+
+  @media(max-width:480px){.names-grid{grid-template-columns:1fr}header h1{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Split The Bill</h1>
+  <p>Photograph · Assign · Settle Up</p>
+</header>
+
+<div class="container">
+
+  <!-- API KEY GATE -->
+  <div class="step active" id="stepKey">
+    <div class="key-screen">
+      <div class="key-icon">🔑</div>
+      <h2>Welcome to Split The Bill</h2>
+      <p>To scan bills automatically with AI, you'll need a free Anthropic API key. It's saved on your device — you'll only ever enter it once.</p>
+
+      <div id="keySavedBadge" class="key-saved-badge" style="display:none">✓ Key saved on this device</div>
+
+      <div class="key-row">
+        <input class="key-field" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." autocomplete="off">
+        <button class="key-eye" id="toggleKey">👁</button>
+      </div>
+
+      <button class="btn btn-p" id="keyConfirm" style="width:100%;margin-bottom:10px">Save Key & Continue →</button>
+
+      <div class="key-divider"><span>or</span></div>
+
+      <button class="btn btn-g" id="keySkip" style="width:100%">Continue without scanning (manual entry)</button>
+
+      <div class="key-note" style="margin-top:16px">
+        Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br>
+        Your key is stored only on this device. Never shared with anyone.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step" id="step1">
+    <div class="step-lbl">Step 1 of 3</div>
+    <div class="step-ttl">How many groups are paying?</div>
+    <div class="groups-grid" id="groupsGrid">
+      <button class="group-btn" data-n="2">2</button>
+      <button class="group-btn" data-n="3">3</button>
+      <button class="group-btn" data-n="4">4</button>
+      <button class="group-btn" data-n="5">5</button>
+      <button class="group-btn" data-n="6">6</button>
+      <button class="group-btn" data-n="7">7</button>
+      <button class="group-btn" data-n="8">8</button>
+    </div>
+    <div id="namesSection" style="display:none">
+      <div class="groups-sub" style="margin-bottom:10px">Name each group (optional)</div>
+      <div class="names-grid" id="namesGrid"></div>
+      <button class="btn btn-p" id="step1Next">Upload the Bill →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <div class="step-lbl">Step 2 of 3</div>
+    <div class="step-ttl">Take a photo of the bill</div>
+    <div id="uploadZone" class="upload-zone">
+      <span class="uico">🧾</span>
+      <h3>Tap to photograph the bill</h3>
+      <p>Or choose from your photo library</p>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <div id="prevSection" style="display:none">
+      <div class="prev-wrap">
+        <img id="prevImg" alt="Bill preview">
+        <div class="prev-ov" id="changePhoto">Change photo</div>
+      </div>
+      <button class="btn btn-p" id="scanBtn" style="display:none">🔍 Scan Bill with AI</button>
+      <button class="btn btn-g" id="manualBtn">✏️ Enter items manually instead</button>
+    </div>
+    <div id="scanningState" class="scanning" style="display:none">
+      <div class="spinner"></div>
+      <div class="scan-txt">Reading your bill...</div>
+    </div>
+    <button class="btn btn-g" id="step2Back">← Back</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="step-lbl">Step 3 of 3</div>
+    <div class="step-ttl">Who had what?</div>
+    <div id="warnBox" class="warn">⚠️ Some items haven't been assigned yet.</div>
+    <div class="totals-bar" id="totalsBar"></div>
+    <div class="bill-wrap">
+      <div class="bill-hdr"><span>Item</span><span>Assign to →</span></div>
+      <ul class="bill-items" id="billItems"></ul>
+      <div class="svc-row" id="svcRow" style="display:none">
+        <div>
+          <div class="svc-lbl">Service Charge / Tax</div>
+          <div style="font-size:.71rem;color:var(--muted)">Split equally among all groups</div>
+        </div>
+        <div>
+          <div class="svc-val" id="svcTotal"></div>
+          <div class="svc-val" id="svcPer" style="font-size:.68rem"></div>
+        </div>
+      </div>
+    </div>
+    <div class="add-row">
+      <button id="addItemBtn">＋ Add item</button>
+      <button id="addSvcBtn">＋ Service charge</button>
+    </div>
+    <div style="height:13px"></div>
+    <button class="btn btn-p" id="settleBtn">Settle Up →</button>
+    <button class="btn btn-g" id="splitEqualBtn" style="border-color:#c9a84c;color:#c9a84c">⚡ Split Equally Between All Groups</button>
+    <button class="btn btn-g" id="step3Back">← Back to Bill</button>
+  </div>
+
+  <!-- SETTLE -->
+  <div class="step" id="stepSettle">
+    <div class="step-lbl">All Done</div>
+    <div class="step-ttl">Here's what everyone owes</div>
+    <div class="grand">
+      <span class="grand-lbl">Bill Total</span>
+      <span class="grand-amt" id="grandTotal">€0.00</span>
+    </div>
+    <div class="settle-card" id="settleList"></div>
+    <button class="btn btn-g" id="settleBack">← Back to Assign</button>
+    <button class="btn btn-g" id="startOver" style="margin-top:3px">Start New Bill</button>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <h3 id="modalTitle">Add Item</h3>
+    <input type="text" id="mName" placeholder="Item name" autocomplete="off">
+    <input type="number" id="mPrice" placeholder="Price (e.g. 12.50)" step="0.01" min="0">
+    <div class="modal-btns">
+      <button class="btn btn-g" id="mCancel" style="margin:0">Cancel</button>
+      <button class="btn btn-p" id="mConfirm" style="margin:0">Save</button>
+    </div>
+    <button class="modal-del" id="mDelete" style="display:none">🗑 Delete this item</button>
+  </div>
+</div>
+
+<script>
+const CHX=['#e8734a','#4a9eda','#6abf69','#c06ad4','#e8c84a','#4adabe','#da6a8e','#8e94da'];
+let numG=0,gNames=[],items=[],svc=null,editItem=null,apiKey='',hasKey=false;
+
+const $=id=>document.getElementById(id);
+const fmt=n=>'€'+Number(n).toFixed(2);
+function goStep(id){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+
+// ── API KEY GATE ─────────────────────────────────────────
+const saved=localStorage.getItem('stb_apikey')||'';
+if(saved){
+  apiKey=saved; hasKey=true;
+  $('apiKeyInput').value=saved;
+  $('keySavedBadge').style.display='inline-flex';
+  // Skip gate if key already saved
+  goStep('step1');
+}
+
+$('apiKeyInput').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  apiKey=v;
+  if(v){ localStorage.setItem('stb_apikey',v); $('keySavedBadge').style.display='inline-flex'; }
+  else { localStorage.removeItem('stb_apikey'); $('keySavedBadge').style.display='none'; }
+});
+
+$('toggleKey').addEventListener('click',()=>{
+  const i=$('apiKeyInput'); i.type=i.type==='password'?'text':'password';
+});
+
+$('keyConfirm').addEventListener('click',()=>{
+  if(!apiKey){alert('Please paste your API key first.');return;}
+  hasKey=true; goStep('step1');
+});
+
+$('keySkip').addEventListener('click',()=>{ hasKey=false; goStep('step1'); });
+
+// ── STEP 1 ───────────────────────────────────────────────
+$('groupsGrid').addEventListener('click',e=>{
+  const btn=e.target.closest('.group-btn');if(!btn)return;
+  document.querySelectorAll('.group-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');numG=+btn.dataset.n;buildNames();$('namesSection').style.display='block';
+});
+
+function buildNames(){
+  const g=$('namesGrid');g.innerHTML='';gNames=[];
+  for(let i=0;i<numG;i++){
+    gNames.push('Group '+(i+1));
+    const f=document.createElement('div');
+    f.className='name-field';f.style.borderLeftColor=CHX[i];
+    f.innerHTML=`<div class="ndot dc${i+1}"></div><input class="name-inp" type="text" placeholder="Group ${i+1}" data-i="${i}" maxlength="18">`;
+    g.appendChild(f);
+  }
+  g.querySelectorAll('.name-inp').forEach(inp=>{
+    inp.addEventListener('input',()=>{gNames[+inp.dataset.i]=inp.value.trim()||'Group '+(+inp.dataset.i+1);});
+  });
+}
+
+$('step1Next').addEventListener('click',()=>goStep('step2'));
+
+// ── STEP 2 ───────────────────────────────────────────────
+const uploadZone=$('uploadZone'),fileInput=$('fileInput'),prevSection=$('prevSection');
+const prevImg=$('prevImg'),scanningState=$('scanningState');
+let b64='',mime='';
+
+uploadZone.addEventListener('click',()=>fileInput.click());
+$('changePhoto').addEventListener('click',()=>fileInput.click());
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag-over')});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault();uploadZone.classList.remove('drag-over');
+  const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f);
+});
+fileInput.addEventListener('change',()=>{if(fileInput.files[0])loadFile(fileInput.files[0]);});
+
+function loadFile(file){
+  mime=file.type;
+  const r=new FileReader();
+  r.onload=ev=>{
+    b64=ev.target.result.split(',')[1];
+    prevImg.src=ev.target.result;
+    uploadZone.style.display='none';
+    prevSection.style.display='block';
+    // Only show scan button if they have a key
+    $('scanBtn').style.display=hasKey&&apiKey?'block':'none';
+  };
+  r.readAsDataURL(file);
+}
+
+$('step2Back').addEventListener('click',()=>goStep('step1'));
+
+$('manualBtn').addEventListener('click',()=>{
+  items=[];svc=null;buildBillUI();goStep('step3');
+});
+
+$('scanBtn').addEventListener('click',async()=>{
+  prevSection.style.display='none';
+  scanningState.style.display='block';
+  $('step2Back').style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-opus-4-5',
+        max_tokens:1500,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:mime,data:b64}},
+            {type:'text',text:`Extract all food and drink line items from this restaurant bill. The bill may be in any language — translate everything to English.
+Return ONLY a valid JSON array, no markdown, no explanation:
+[{"name":"English name","price":"12.50","isService":false}]
+RULES:
+- Translate all names to English
+- If quantity shown (e.g. "4 Cocacola 3.50 14.00") create SEPARATE entries for EACH unit
+- If "2 Entrecote Pimienta 15.50 31.00" create TWO entries at 15.50 each
+- isService:true ONLY for service charge / tip / gratuity / tax lines
+- Prices use dot as decimal, no currency symbols
+- Do NOT include subtotal, Base Imponible, Impuestos, or grand Total rows
+- Return your best attempt even if image is slightly unclear`}
+          ]
+        }]
+      })
+    });
+    if(!res.ok){
+      const err=await res.json().catch(()=>({}));
+      throw new Error((err.error&&err.error.message)||String(res.status));
+    }
+    const data=await res.json();
+    const txt=data.content.map(c=>c.text||'').join('');
+    const clean=txt.replace(/```json|```/g,'').trim();
+    const raw=JSON.parse(clean);
+    const all=raw.map((x,i)=>({id:i,name:x.name,price:parseFloat(x.price),isService:x.isService||false,assignees:[]}));
+    svc=all.find(x=>x.isService)||null;
+    items=all.filter(x=>!x.isService);
+    buildBillUI();goStep('step3');
+  }catch(err){
+    console.error(err);
+    const m=String(err.message||'');
+    if(m.includes('401')||m.includes('key')||m.includes('auth'))
+      alert('API key error — please check the key is correct.\n\nTip: go back to the home screen and re-enter your key.');
+    else
+      alert('Could not read the bill. You can add items manually.\n\n'+m);
+    items=[];svc=null;buildBillUI();goStep('step3');
+  }finally{
+    scanningState.style.display='none';
+    $('step2Back').style.display='block';
+    prevSection.style.display='none';
+    uploadZone.style.display='block';
+  }
+});
+
+// ── STEP 3 ───────────────────────────────────────────────
+function buildBillUI(){renderItems();renderTotals();renderSvc();}
+
+function renderItems(){
+  const ul=$('billItems');ul.innerHTML='';
+  items.forEach(item=>{
+    const li=document.createElement('li');
+    li.className='bill-item';
+    if(item.assignees.length===1)li.classList.add('a'+(item.assignees[0]+1));
+    const chips=Array.from({length:numG},(_,i)=>{
+      const on=item.assignees.includes(i);
+      return `<button class="chip${on?' uc'+(i+1)+' on':''}" data-id="${item.id}" data-u="${i}" title="${gNames[i]}">${gNames[i][0].toUpperCase()}</button>`;
+    }).join('');
+    li.innerHTML=`<div class="iname" data-edit="${item.id}">${item.name}</div><div class="iprice">${fmt(item.price)}</div><div class="iassign">${chips}</div>`;
+    ul.appendChild(li);
+  });
+}
+
+$('billItems').addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){
+    const it=items.find(x=>x.id===+chip.dataset.id);if(!it)return;
+    const u=+chip.dataset.u;
+    if(it.assignees.includes(u))it.assignees=it.assignees.filter(x=>x!==u);
+    else it.assignees.push(u);
+    buildBillUI();checkWarn();return;
+  }
+  const nameEl=e.target.closest('.iname');
+  if(nameEl){const it=items.find(x=>x.id===+nameEl.dataset.edit);if(it)openEdit(it);}
+});
+
+function renderTotals(){
+  const bar=$('totalsBar');bar.innerHTML='';
+  const sp=svc?svc.price/numG:0;
+  for(let i=0;i<numG;i++){
+    let t=sp;items.forEach(x=>{if(x.assignees.includes(i))t+=x.price/x.assignees.length;});
+    const d=document.createElement('div');d.className=`tot-card tc${i+1}`;
+    d.innerHTML=`<div class="tot-name">${gNames[i]}</div><div class="tot-amt ac${i+1}">${fmt(t)}</div>`;
+    bar.appendChild(d);
+  }
+}
+
+function renderSvc(){
+  const row=$('svcRow');
+  if(!svc){row.style.display='none';return;}
+  row.style.display='flex';
+  $('svcTotal').textContent=fmt(svc.price);
+  $('svcPer').textContent=`(${fmt(svc.price/numG)} each)`;
+}
+
+function checkWarn(){$('warnBox').classList.toggle('show',items.some(x=>x.assignees.length===0));}
+
+$('step3Back').addEventListener('click',()=>{prevSection.style.display='block';uploadZone.style.display='none';goStep('step2');});
+
+// ── ADD / EDIT ───────────────────────────────────────────
+$('addItemBtn').addEventListener('click',()=>{
+  editItem=null;$('modalTitle').textContent='Add Item';$('mName').value='';$('mPrice').value='';
+  $('addModal').dataset.isSvc='';$('mDelete').style.display='none';$('addModal').classList.add('open');
+});
+$('addSvcBtn').addEventListener('click',()=>{
+  editItem=null;$('modalTitle').textContent='Add Service Charge / Tax';$('mName').value='Service Charge';$('mPrice').value='';
+  $('addModal').dataset.isSvc='1';$('mDelete').style.display='none';$('addModal').classList.add('open');
+});
+function openEdit(item){
+  editItem=item;$('modalTitle').textContent='Edit Item';$('mName').value=item.name;$('mPrice').value=item.price;
+  $('addModal').dataset.isSvc='';$('mDelete').style.display='block';$('addModal').classList.add('open');
+}
+$('mCancel').addEventListener('click',()=>$('addModal').classList.remove('open'));
+$('mDelete').addEventListener('click',()=>{
+  if(!editItem)return;items=items.filter(x=>x.id!==editItem.id);
+  $('addModal').classList.remove('open');buildBillUI();checkWarn();
+});
+$('mConfirm').addEventListener('click',()=>{
+  const name=$('mName').value.trim(),price=parseFloat($('mPrice').value);
+  const isSvc=$('addModal').dataset.isSvc==='1';
+  if(!name||isNaN(price)||price<0){alert('Please enter a valid name and price.');return;}
+  if(editItem){editItem.name=name;editItem.price=price;}
+  else if(isSvc){svc={price};}
+  else{const mx=items.reduce((m,x)=>Math.max(m,x.id),-1);items.push({id:mx+1,name,price,isService:false,assignees:[]});}
+  $('addModal').classList.remove('open');buildBillUI();checkWarn();
+});
+
+// ── SPLIT EQUAL ──────────────────────────────────────────
+$('splitEqualBtn').addEventListener('click',()=>{
+  items.forEach(x=>{x.assignees=Array.from({length:numG},(_,i)=>i);});
+  buildBillUI();checkWarn();
+});
+
+// ── SETTLE UP ────────────────────────────────────────────
+$('settleBtn').addEventListener('click',()=>{
+  const sp=svc?svc.price/numG:0;let grand=0;
+  const list=$('settleList');list.innerHTML='<div class="settle-hdr">💳 Payment Summary</div>';
+  for(let i=0;i<numG;i++){
+    let food=0;items.forEach(x=>{if(x.assignees.includes(i))food+=x.price/x.assignees.length;});
+    const tot=food+sp;grand+=tot;
+    const row=document.createElement('div');row.className='settle-row';
+    row.innerHTML=`<div class="s-user"><div class="sdot dc${i+1}"></div><div class="sname">${gNames[i]}</div></div>
+      <div style="text-align:right"><div class="samt ac${i+1}">${fmt(tot)}</div>
+      <div class="sbreak">Food: ${fmt(food)}${sp>0?' + Tax/Svc: '+fmt(sp):''}</div></div>`;
+    list.appendChild(row);
+  }
+  $('grandTotal').textContent=fmt(grand);goStep('stepSettle');
+});
+
+$('settleBack').addEventListener('click',()=>goStep('step3'));
+$('startOver').addEventListener('click',()=>{
+  items=[];svc=null;b64='';mime='';numG=0;gNames=[];
+  prevImg.src='';prevSection.style.display='none';uploadZone.style.display='block';
+  document.querySelectorAll('.group-btn').forEach(b=>b.classList.remove('sel'));
+  $('namesSection').style.display='none';
+  // Don't clear the key — go straight to step 1
+  goStep('step1');
+});
+</script>
+</body>
+</html>

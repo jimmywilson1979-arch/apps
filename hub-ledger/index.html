@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>Hub Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0f1216; --panel:#171b21; --panel2:#1e232b; --line:#2a313b;
+  --text:#e7eaee; --muted:#8b95a3; --accent:#f2b84b; --green:#4fc28a; --red:#e5675b; --blue:#6aa8ff;
+  --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'IBM Plex Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f2ee; --panel:#ffffff; --panel2:#f7f5f1; --line:#e2ddd4;
+    --text:#1b1f24; --muted:#6a727d; --accent:#b7791f; --green:#1f8a55; --red:#c0392b; --blue:#2c6bd6;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brand h1{font-family:var(--mono);font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.brand h1 b{color:var(--accent)}
+.brand small{color:var(--muted);font-family:var(--mono);font-size:11px}
+nav{display:flex;gap:4px;margin-top:10px}
+nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 4px;font:600 13px var(--sans);letter-spacing:.04em;text-transform:uppercase}
+nav button.on{color:var(--text);border-color:var(--accent)}
+main{padding:16px;max-width:720px;margin:0 auto 80px}
+section{display:none} section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font:15px var(--sans);min-width:0}
+input[type=number]{font-family:var(--mono)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.bk{display:grid;grid-template-columns:1.3fr 1fr 1fr 34px;gap:6px;margin-bottom:6px}
+.bk input{padding:9px 8px}
+.x{background:none;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:18px}
+.btn{background:var(--accent);color:#16120a;border:0;border-radius:8px;padding:12px 16px;font:600 14px var(--sans);width:100%}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted);margin:8px 0 0}
+.stats b{color:var(--text);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--panel2);border-radius:8px;padding:10px}
+.kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font:600 17px var(--mono);margin-top:4px;white-space:nowrap}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.verdict{margin-top:10px;font-size:14px;line-height:1.45}
+.trade{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.trade:first-child{border-top:0}
+.trade .f{font-weight:600}
+.trade .m{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.trade .p{font:600 15px var(--mono);text-align:right}
+.trade .e{font-size:12px;text-align:right;color:var(--muted)}
+.pill{display:inline-block;font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--panel2);color:var(--muted);margin-right:4px}
+.pill.hit{color:var(--green)} .pill.miss{color:var(--red)} .pill.open{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+th,td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)} th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:400;font-size:11px;text-transform:uppercase}
+.brief{white-space:pre-wrap;line-height:1.5;font-size:14px}
+.idea{padding:12px 0;border-top:1px solid var(--line)} .idea:first-child{border-top:0}
+.idea p{margin:0 0 8px;line-height:1.4}
+.idea .row{flex-wrap:wrap}
+.muted{color:var(--muted)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--text);color:var(--bg);padding:12px 14px;border-radius:8px;font-size:14px;transform:translateY(120%);transition:transform .2s;z-index:20;max-width:688px;margin:0 auto}
+#toast.on{transform:none}
+#gate{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+#gate.on{display:flex}
+#gate .card{width:100%;max-width:420px}
+</style>
+</head>
+<body>
+<div id="gate"><div class="card">
+  <h2>Hub key</h2>
+  <p class="muted" style="margin-top:0">Paste your hub key once. It stays on this phone only.</p>
+  <input id="keyIn" type="password" autocomplete="off" placeholder="hub-…">
+  <div style="height:10px"></div>
+  <button class="btn" id="keyGo">Unlock</button>
+</div></div>
+
+<header>
+  <div class="brand"><h1><b>Hub</b> · Ledger</h1><small id="sync">—</small></div>
+  <nav>
+    <button data-tab="log" class="on">Log</button>
+    <button data-tab="ledger">Ledger</button>
+    <button data-tab="brief">Brief</button>
+  </nav>
+</header>
+
+<main>
+<!-- LOG -->
+<section id="log" class="on">
+  <div class="card">
+    <h2 id="formTitle">New trade</h2>
+    <div class="grid">
+      <div><label>Date</label><input id="f_date" type="date"></div>
+      <div><label>Strategy</label>
+        <select id="f_strategy">
+          <option>CS dutch</option><option>2H 1+</option><option>2H 2+</option>
+          <option>Bet Formula fav</option><option>LTD + 0-0</option><option>FH dutch</option><option>Other</option>
+        </select></div>
+      <div class="full"><label>Fixture</label><input id="f_fixture" placeholder="Home v Away"></div>
+      <div><label>League</label><input id="f_league"></div>
+      <div><label>Model goals</label><input id="f_model" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>Call</label>
+        <select id="f_call"><option value="">—</option><option>direction</option><option>band</option></select></div>
+      <div><label>Mode</label>
+        <select id="f_mode"><option value="">—</option><option>ROLL</option><option>TIME-DECAY</option><option>Hold</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Basket at entry</h2>
+    <div class="bk muted" style="font-size:11px"><span>Selection</span><span>Odds</span><span>Stake £</span><span></span></div>
+    <div id="basket"></div>
+    <button class="btn ghost sm" id="addSel">+ Selection</button>
+    <div class="stats"><span>Stake <b id="s_stake">£0.00</b></span><span>Book <b id="s_book">0.0%</b></span><span>Lines <b id="s_n">0</b></span></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Correct scores as 1-0, 2-1… plus AOHW, AOAW, AOD. Anything else (e.g. O0.5 2H) works too, but held P&amp;L then needs entering by hand.</p>
+  </div>
+
+  <div class="card">
+    <h2>Result</h2>
+    <div class="grid">
+      <div><label>FT home</label><input id="f_fth" type="number" inputmode="numeric" min="0"></div>
+      <div><label>FT away</label><input id="f_fta" type="number" inputmode="numeric" min="0"></div>
+      <div><label>Exit</label>
+        <select id="f_exit"><option value="open">Still open</option><option value="closed">Closed in-play</option><option value="held">Held to result</option></select></div>
+      <div><label>Actual P&amp;L £ (net)</label><input id="f_pnl" type="number" step="0.01" inputmode="decimal"></div>
+      <div class="full"><label>If held to FT £ <span id="heldAuto" class="muted"></span></label><input id="f_held" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>Post-match xG home</label><input id="f_xgh" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>Post-match xG away</label><input id="f_xga" type="number" step="0.01" inputmode="decimal"></div>
+      <div class="full"><label>Notes</label><textarea id="f_notes" placeholder="What did you bank, when, why"></textarea></div>
+    </div>
+  </div>
+
+  <button class="btn" id="save">Save trade</button>
+  <div style="height:8px"></div>
+  <div class="row"><button class="btn ghost" id="clear">Clear</button><button class="btn ghost" id="del" style="display:none;color:var(--red)">Delete</button></div>
+</section>
+
+<!-- LEDGER -->
+<section id="ledger">
+  <div class="card">
+    <h2>Does in-play management beat the book?</h2>
+    <div class="big">
+      <div class="kpi"><span>Actual</span><b id="k_act">£0</b></div>
+      <div class="kpi"><span>If held</span><b id="k_held">£0</b></div>
+      <div class="kpi"><span>Mgmt edge</span><b id="k_edge">£0</b></div>
+    </div>
+    <div class="bar"><i id="k_bar" style="width:0"></i></div>
+    <div class="stats" style="margin-top:0"><span><b id="k_n">0</b>/30 settled</span><span>Avg book <b id="k_book">—</b></span><span>Closed <b id="k_closed">0</b></span><span>Held <b id="k_heldn">0</b></span></div>
+    <div class="verdict" id="k_verdict"></div>
+  </div>
+
+  <div class="card">
+    <h2>Direction vs band</h2>
+    <table><thead><tr><th>Call</th><th>Trades</th><th>FT in basket</th><th>P&amp;L</th></tr></thead><tbody id="callTable"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Model vs reality</h2>
+    <table><thead><tr><th>Measure</th><th>n</th><th>Avg</th></tr></thead><tbody id="modelTable"></tbody></table>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Predicted vs post-match xG measures the model. Post-match xG vs actual goals is variance.</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Trades</h2><button class="btn ghost sm" id="csv">CSV</button></div>
+    <div id="list"><p class="muted">No trades yet.</p></div>
+  </div>
+</section>
+
+<!-- BRIEF -->
+<section id="brief">
+  <div class="card">
+    <h2 id="briefDate">Morning brief</h2>
+    <div class="brief" id="briefBody"><span class="muted">The first brief lands after your next shift.</span></div>
+  </div>
+  <div class="card">
+    <h2>Idea backlog</h2>
+    <p class="muted" style="font-size:12px;margin-top:0">Approve, park or reject. The next brief reads your calls.</p>
+    <div id="ideas"><p class="muted">No ideas yet.</p></div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const SB_URL = 'https://uqwlmegbelyqtbegxqlz.supabase.co/rest/v1';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxd2xtZWdiZWx5cXRiZWd4cWx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NTYzNzAsImV4cCI6MjEwNzMzMjM3MH0.bSeF8_kwKqSrEj3n8Ku2OeSU8E5nMqJj0hcfgXb8cW0';
+const COMMISSION = 0.02;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+let HUB_KEY = store.get('hubKey') || '';
+let trades = [], editing = null;
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600) }
+const gbp = v => (v==null||isNaN(v)) ? '—' : (v<0?'-£':'£') + Math.abs(v).toFixed(2);
+const cls = v => v>0 ? 'pos' : v<0 ? 'neg' : '';
+const num = id => { const v=$(id).value; return v===''? null : Number(v) };
+
+async function api(path, opts={}){
+  const res = await fetch(SB_URL + path, {
+    ...opts,
+    headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'x-hub-key': HUB_KEY,
+               'Content-Type':'application/json', Prefer:'return=representation', ...(opts.headers||{}) }
+  });
+  if(!res.ok){ const t = await res.text(); throw new Error(t || res.status) }
+  const txt = await res.text(); return txt ? JSON.parse(txt) : null;
+}
+
+/* ---------- key gate ---------- */
+async function checkKey(){
+  try{ return (await api('/rpc/hub_check', {method:'POST', body:'{}'})) === true }catch(e){ return null }
+}
+function showGate(){ $('gate').classList.add('on'); $('keyIn').focus() }
+$('keyGo').onclick = async () => {
+  HUB_KEY = $('keyIn').value.trim(); if(!HUB_KEY) return;
+  const ok = await checkKey();
+  if(ok===false){ toast('That key was rejected'); return }
+  if(ok===null){ toast('Could not reach the hub — try again'); return }
+  store.set('hubKey', HUB_KEY); $('gate').classList.remove('on'); await loadAll(true);
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on', s.id===b.dataset.tab));
+  store.set('tab', b.dataset.tab); window.scrollTo(0,0);
+});
+
+/* ---------- basket ---------- */
+function addRow(sel='', odds='', stake=''){
+  const r = document.createElement('div'); r.className='bk';
+  r.innerHTML = `<input placeholder="1-0" value="${sel}"><input type="number" step="0.01" inputmode="decimal" placeholder="7.2" value="${odds}"><input type="number" step="0.01" inputmode="decimal" placeholder="10" value="${stake}"><button class="x" aria-label="Remove">×</button>`;
+  r.querySelector('.x').onclick = () => { r.remove(); recalc() };
+  r.querySelectorAll('input').forEach(i => i.oninput = recalc);
+  $('basket').appendChild(r);
+}
+function readBasket(){
+  return [...$('basket').children].map(r => {
+    const [s,o,k] = r.querySelectorAll('input');
+    return { sel: s.value.trim(), odds: Number(o.value)||null, stake: Number(k.value)||0 };
+  }).filter(b => b.sel);
+}
+function normSel(s){
+  const t = s.toUpperCase().replace(/\s+/g,'');
+  if(/^(AOHW|ANYOTHERHOMEWIN)$/.test(t)) return 'AOHW';
+  if(/^(AOAW|ANYOTHERAWAYWIN)$/.test(t)) return 'AOAW';
+  if(/^(AOD|ANYOTHERDRAW)$/.test(t)) return 'AOD';
+  const m = t.match(/^(\d)[-–:](\d)$/); if(m) return m[1]+'-'+m[2];
+  return null;
+}
+function selWins(code, h, a){
+  if(code==='AOHW') return h>a && h>3;
+  if(code==='AOAW') return a>h && a>3;
+  if(code==='AOD')  return h===a && h>3;
+  const [x,y] = code.split('-').map(Number); return x===h && y===a;
+}
+// P&L of the entry basket if held to full time (single CS market, 2% commission on net winnings)
+function heldPnl(basket, h, a){
+  if(h==null || a==null || !basket.length) return null;
+  const codes = basket.map(b => normSel(b.sel)); if(codes.some(c=>!c)) return null;
+  const total = basket.reduce((s,b)=>s+b.stake,0);
+  const i = codes.findIndex(c => selWins(c,h,a));
+  if(i<0) return -total;
+  const gross = basket[i].stake*(basket[i].odds-1) - (total - basket[i].stake);
+  return gross>0 ? gross*(1-COMMISSION) : gross;
+}
+function inBasket(basket, h, a){
+  if(h==null||a==null) return null;
+  const codes = basket.map(b=>normSel(b.sel)); if(codes.some(c=>!c) || !codes.length) return null;
+  return codes.some(c=>selWins(c,h,a));
+}
+function recalc(){
+  const b = readBasket();
+  const stake = b.reduce((s,x)=>s+x.stake,0);
+  const book = b.reduce((s,x)=>s+(x.odds?100/x.odds:0),0);
+  $('s_stake').textContent = gbp(stake); $('s_book').textContent = book.toFixed(1)+'%'; $('s_n').textContent = b.length;
+  const h = num('f_fth'), a = num('f_fta');
+  const hp = heldPnl(b,h,a);
+  $('heldAuto').textContent = hp==null ? '' : '· auto ' + gbp(hp);
+  if(hp!=null) $('f_held').value = hp.toFixed(2);
+  if($('f_exit').value==='held' && hp!=null) $('f_pnl').value = hp.toFixed(2);
+}
+['f_fth','f_fta','f_exit'].forEach(id => $(id).addEventListener('input', recalc));
+$('addSel').onclick = () => addRow();
+
+/* ---------- form ---------- */
+function today(){ const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10) }
+function clearForm(){
+  editing=null; $('formTitle').textContent='New trade'; $('del').style.display='none';
+  ['f_fixture','f_league','f_model','f_fth','f_fta','f_pnl','f_held','f_xgh','f_xga','f_notes'].forEach(id=>$(id).value='');
+  $('f_date').value=today(); $('f_call').value=''; $('f_mode').value=''; $('f_exit').value='open';
+  $('basket').innerHTML=''; for(let i=0;i<3;i++) addRow(); recalc();
+}
+function fillForm(t){
+  editing=t.id; $('formTitle').textContent='Edit trade'; $('del').style.display='block';
+  $('f_date').value=t.trade_date; $('f_strategy').value=t.strategy; $('f_fixture').value=t.fixture;
+  $('f_league').value=t.league||''; $('f_model').value=t.model_goals??''; $('f_call').value=t.call_type||''; $('f_mode').value=t.mode||'';
+  $('f_fth').value=t.ft_home??''; $('f_fta').value=t.ft_away??''; $('f_exit').value=t.exit_type||'open';
+  $('f_pnl').value=t.pnl??''; $('f_held').value=t.held_pnl??''; $('f_xgh').value=t.post_xg_home??''; $('f_xga').value=t.post_xg_away??''; $('f_notes').value=t.notes||'';
+  $('basket').innerHTML=''; (t.basket||[]).forEach(b=>addRow(b.sel,b.odds??'',b.stake??'')); if(!(t.basket||[]).length) addRow();
+  recalc();
+  document.querySelector('nav button[data-tab=log]').click();
+}
+$('clear').onclick = clearForm;
+$('save').onclick = async () => {
+  const basket = readBasket();
+  const row = {
+    trade_date: $('f_date').value || today(), fixture: $('f_fixture').value.trim(), league: $('f_league').value.trim()||null,
+    strategy: $('f_strategy').value, mode: $('f_mode').value||null, call_type: $('f_call').value||null,
+    basket, total_stake: basket.reduce((s,x)=>s+x.stake,0) || null,
+    book_pct: basket.length ? Number(basket.reduce((s,x)=>s+(x.odds?100/x.odds:0),0).toFixed(2)) : null,
+    model_goals: num('f_model'), exit_type: $('f_exit').value, pnl: num('f_pnl'), held_pnl: num('f_held'),
+    ft_home: num('f_fth'), ft_away: num('f_fta'), post_xg_home: num('f_xgh'), post_xg_away: num('f_xga'),
+    notes: $('f_notes').value.trim()||null
+  };
+  if(!row.fixture){ toast('Add the fixture first'); return }
+  if(row.exit_type!=='open' && row.pnl==null){ toast('Settled trades need the actual P&L'); return }
+  $('save').disabled=true;
+  try{
+    if(editing) await api('/hub_trades?id=eq.'+editing, {method:'PATCH', body: JSON.stringify(row)});
+    else { const r = await api('/hub_trades', {method:'POST', body: JSON.stringify(row)}); if(!r || !r.length) throw new Error('key') }
+    toast(editing ? 'Trade updated' : 'Trade saved'); clearForm(); await loadAll();
+  }catch(e){ toast(String(e.message).includes('row-level') || e.message==='key' ? 'Key rejected — re-enter it' : 'Save failed: '+e.message); if(String(e.message).includes('row-level')){ store.del('hubKey'); showGate() } }
+  $('save').disabled=false;
+};
+$('del').onclick = async () => {
+  if(!editing) return;
+  if($('del').dataset.arm!=='1'){ $('del').dataset.arm='1'; $('del').textContent='Tap again to delete'; setTimeout(()=>{$('del').dataset.arm='';$('del').textContent='Delete'},3000); return }
+  try{ await api('/hub_trades?id=eq.'+editing, {method:'DELETE'}); toast('Deleted'); clearForm(); await loadAll() }catch(e){ toast('Delete failed') }
+};
+
+/* ---------- ledger ---------- */
+function renderLedger(){
+  const settled = trades.filter(t => t.exit_type!=='open' && t.pnl!=null);
+  const withHeld = settled.filter(t => t.held_pnl!=null);
+  const act = withHeld.reduce((s,t)=>s+Number(t.pnl),0);
+  const held = withHeld.reduce((s,t)=>s+Number(t.held_pnl),0);
+  const edge = act - held;
+  const books = trades.filter(t=>t.book_pct!=null);
+  $('k_act').textContent=gbp(act); $('k_act').className=cls(act);
+  $('k_held').textContent=gbp(held); $('k_held').className=cls(held);
+  $('k_edge').textContent=gbp(edge); $('k_edge').className=cls(edge);
+  $('k_n').textContent=withHeld.length; $('k_bar').style.width=Math.min(100,withHeld.length/30*100)+'%';
+  $('k_book').textContent = books.length ? (books.reduce((s,t)=>s+Number(t.book_pct),0)/books.length).toFixed(1)+'%' : '—';
+  $('k_closed').textContent = settled.filter(t=>t.exit_type==='closed').length;
+  $('k_heldn').textContent = settled.filter(t=>t.exit_type==='held').length;
+  const closed = withHeld.filter(t=>t.exit_type==='closed');
+  const closedEdge = closed.reduce((s,t)=>s+Number(t.pnl)-Number(t.held_pnl),0);
+  let v;
+  if(!withHeld.length) v = 'Log settled trades with a held-to-FT figure. Each one compares what you actually made with what the entry basket would have paid untouched.';
+  else if(withHeld.length<30) v = `${30-withHeld.length} more settled trades before the answer means much. So far, your in-play exits on ${closed.length} closed trade${closed.length===1?'':'s'} have ${closedEdge>=0?'added':'cost'} <b class="${cls(closedEdge)}">${gbp(Math.abs(closedEdge))}</b> against holding.`;
+  else v = edge>0 ? `Over ${withHeld.length} trades, in-play management has added <b class="pos">${gbp(edge)}</b> (${gbp(edge/withHeld.length)} per trade) over holding. The edge is in the trading, not the entry.` : `Over ${withHeld.length} trades, in-play management has cost <b class="neg">${gbp(-edge)}</b> against holding. Worth tightening exit rules before scaling.`;
+  $('k_verdict').innerHTML = v;
+
+  // direction vs band
+  const groups = {};
+  trades.forEach(t => { const k=t.call_type||'none'; (groups[k] ||= []).push(t) });
+  $('callTable').innerHTML = Object.entries(groups).map(([k,ts]) => {
+    const judged = ts.map(t=>inBasket(t.basket||[],t.ft_home,t.ft_away)).filter(x=>x!=null);
+    const hits = judged.filter(Boolean).length;
+    const p = ts.filter(t=>t.pnl!=null).reduce((s,t)=>s+Number(t.pnl),0);
+    return `<tr><td>${k}</td><td>${ts.length}</td><td>${judged.length? Math.round(hits/judged.length*100)+'% ('+hits+'/'+judged.length+')':'—'}</td><td class="${cls(p)}">${gbp(p)}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">No trades yet</td></tr>';
+
+  // model vs reality
+  const m1 = trades.filter(t=>t.model_goals!=null && t.post_xg_home!=null && t.post_xg_away!=null);
+  const m2 = trades.filter(t=>t.post_xg_home!=null && t.post_xg_away!=null && t.ft_home!=null && t.ft_away!=null);
+  const avg = (arr,f) => arr.length ? (arr.reduce((s,t)=>s+f(t),0)/arr.length) : null;
+  const d1 = avg(m1, t=>Number(t.model_goals)-(Number(t.post_xg_home)+Number(t.post_xg_away)));
+  const d2 = avg(m2, t=>(t.ft_home+t.ft_away)-(Number(t.post_xg_home)+Number(t.post_xg_away)));
+  const f = x => x==null ? '—' : (x>0?'+':'')+x.toFixed(2);
+  $('modelTable').innerHTML = `<tr><td>Predicted − post xG</td><td>${m1.length}</td><td>${f(d1)}</td></tr><tr><td>Actual goals − post xG</td><td>${m2.length}</td><td>${f(d2)}</td></tr>`;
+
+  // list
+  $('list').innerHTML = trades.length ? trades.map(t => {
+    const ib = inBasket(t.basket||[],t.ft_home,t.ft_away);
+    const pill = t.exit_type==='open' ? '<span class="pill open">open</span>' : `<span class="pill">${t.exit_type}</span>`;
+    const hb = ib==null ? '' : `<span class="pill ${ib?'hit':'miss'}">${ib?'in basket':'outside'}</span>`;
+    const ft = t.ft_home!=null ? ` · FT ${t.ft_home}-${t.ft_away}` : '';
+    return `<div class="trade" data-id="${t.id}">
+      <div class="f">${esc(t.fixture)}</div><div class="p ${cls(t.pnl)}">${t.pnl==null?'—':gbp(Number(t.pnl))}</div>
+      <div class="m">${t.trade_date} · ${esc(t.strategy)}${t.call_type?' · '+t.call_type:''}${ft}</div><div class="e">${t.held_pnl!=null?'held '+gbp(Number(t.held_pnl)):''}</div>
+      <div style="grid-column:1/-1;margin-top:4px">${pill}${hb}${t.book_pct!=null?`<span class="pill">book ${Number(t.book_pct).toFixed(0)}%</span>`:''}</div></div>`;
+  }).join('') : '<p class="muted">No trades yet.</p>';
+  document.querySelectorAll('.trade').forEach(el => el.onclick = () => fillForm(trades.find(t=>t.id===el.dataset.id)));
+}
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+
+$('csv').onclick = () => {
+  const cols=['trade_date','fixture','league','strategy','call_type','mode','total_stake','book_pct','model_goals','exit_type','pnl','held_pnl','ft_home','ft_away','post_xg_home','post_xg_away','notes','basket'];
+  const q = v => { const s = typeof v==='object' && v!==null ? JSON.stringify(v) : String(v??''); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s };
+  const out = [cols.join(',')].concat(trades.map(t=>cols.map(c=>q(t[c])).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out],{type:'text/csv'})); a.download = 'hub-trades-'+today()+'.csv'; a.click();
+};
+
+/* ---------- brief & ideas ---------- */
+async function loadBrief(){
+  const [b] = await api('/hub_briefs?select=*&order=brief_date.desc,created_at.desc&limit=1');
+  if(b){ $('briefDate').textContent = 'Morning brief · ' + b.brief_date; $('briefBody').textContent = b.content }
+  const ideas = await api('/hub_ideas?select=*&status=in.(new,approved,building)&order=created_at.desc');
+  $('ideas').innerHTML = ideas.length ? ideas.map(i => `<div class="idea" data-id="${i.id}">
+    <p><span class="pill">${esc(i.stream||'general')}</span><span class="pill">${esc(i.status)}</span>${i.effort?`<span class="pill">effort ${i.effort}/5</span>`:''}${i.money?`<span class="pill">money ${i.money}/5</span>`:''}</p>
+    <p>${esc(i.idea)}</p>
+    <div class="row"><button class="btn sm" data-s="approved">Approve</button><button class="btn ghost sm" data-s="parked">Park</button><button class="btn ghost sm" data-s="rejected">Reject</button></div></div>`).join('') : '<p class="muted">No ideas yet.</p>';
+  document.querySelectorAll('.idea button').forEach(btn => btn.onclick = async () => {
+    const id = btn.closest('.idea').dataset.id;
+    try{ await api('/hub_ideas?id=eq.'+id, {method:'PATCH', body: JSON.stringify({status: btn.dataset.s})}); toast('Marked '+btn.dataset.s); loadBrief() }catch(e){ toast('Update failed') }
+  });
+}
+
+async function loadAll(fromGate){
+  try{
+    trades = await api('/hub_trades?select=*&order=trade_date.desc,created_at.desc');
+    renderLedger(); await loadBrief();
+    $('sync').textContent = 'synced ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    if(fromGate) toast('Unlocked');
+  }catch(e){ $('sync').textContent = 'offline'; toast('Could not reach the hub') }
+}
+
+/* ---------- boot ---------- */
+clearForm();
+const lastTab = store.get('tab'); if(lastTab && $(lastTab)) document.querySelector(`nav button[data-tab="${lastTab}"]`).click();
+if(!HUB_KEY) showGate(); else loadAll();
+</script>
+</body>
+</html>
